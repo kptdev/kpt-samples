@@ -2,9 +2,9 @@
 # setup-branding + setup-region Starlark functions).
 #
 # Reads storeType + locale from the ui-config ConfigMap and:
-#   1. Overwrites config.js in the nginx-shop-webroot ConfigMap so the browser
+#   1. Overwrites config.js in the shopfront-webroot ConfigMap so the browser
 #      renders the matching store/locale cell.
-#   2. Stamps a config-hash annotation on the nginx-shop Deployment (and its pod
+#   2. Stamps a config-hash annotation on the shopfront Deployment (and its pod
 #      template) so that changing storeType/locale rolls the pod on apply —
 #      mirrors otel-demo stamping catalog/chaos annotations on render.
 apiVersion: fn.kpt.dev/v1alpha1
@@ -42,9 +42,9 @@ source: |-
     if locale == "":
       fail("ui-config: 'locale' is missing or empty")
 
-    webroot = find_by_kind_name(items, "ConfigMap", "nginx-shop-webroot")
+    webroot = find_by_kind_name(items, "ConfigMap", "shopfront-webroot")
     if webroot == None:
-      fail("nginx-shop-webroot ConfigMap not found in the package")
+      fail("shopfront-webroot ConfigMap not found in the package")
     if "data" not in webroot or webroot["data"] == None:
       webroot["data"] = {}
 
@@ -54,15 +54,15 @@ source: |-
 
     h = cfg_hash(store + "/" + locale)
 
-    dep = find_by_kind_name(items, "Deployment", "nginx-shop")
+    dep = find_by_kind_name(items, "Deployment", "shopfront")
     if dep != None:
       meta = dep.setdefault("metadata", {})
       ann = meta.setdefault("annotations", {})
-      ann["nginx-shop.kpt.dev/config-hash"] = h
+      ann["shopfront.kpt.dev/config-hash"] = h
       spec = dep.setdefault("spec", {})
       tmpl = spec.setdefault("template", {})
       tmeta = tmpl.setdefault("metadata", {})
       tann = tmeta.setdefault("annotations", {})
-      tann["nginx-shop.kpt.dev/config-hash"] = h
+      tann["shopfront.kpt.dev/config-hash"] = h
 
   set_shop(ctx)

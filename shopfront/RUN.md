@@ -1,4 +1,4 @@
-# nginx-shop — How to run
+# shopfront — How to run
 
 A lightweight, buildless demo: stock nginx serves a static storefront; a KRM
 function switches store (astronomy | florist) and locale (en-US | hi-IN | cs-CZ |
@@ -72,7 +72,7 @@ kpt version
 ## 5. Create a cluster
 
 ```bash
-kind create cluster --name nginx-shop
+kind create cluster --name shopfront
 ```
 
 ## 6. Get the package
@@ -80,13 +80,13 @@ kind create cluster --name nginx-shop
 Fetch this package with `kpt`, then enter it:
 
 ```bash
-kpt pkg get https://github.com/kptdev/kpt-samples.git/nginx-shop@main
-cd nginx-shop
+kpt pkg get https://github.com/kptdev/kpt-samples.git/shopfront@main
+cd shopfront
 ```
 
 ## 7. Run the demo
 
-From the package directory (`nginx-shop/`):
+From the package directory (`shopfront/`):
 
 ```bash
 # 1. render the package (runs the function pipeline)
@@ -99,7 +99,7 @@ kpt live init .
 kpt live apply .
 
 # 4. open the storefront (runs in its own terminal)
-kubectl port-forward -n nginx-shop svc/nginx-shop 8080:80
+kubectl port-forward -n shopfront svc/shopfront 8080:80
 ```
 
 Open <http://localhost:8080/>.
@@ -110,7 +110,7 @@ Edit `ui-config.yaml`:
 
 ```yaml
 data:
-  namespace: nginx-shop
+  namespace: shopfront
   storeType: florist     # astronomy | florist
   locale: hi-IN          # en-US | hi-IN | cs-CZ | zh-CN | ja-JP
 ```
@@ -127,5 +127,5 @@ kpt live apply .
 ```bash
 kpt live destroy .
 # or remove the whole cluster:
-kind delete cluster --name nginx-shop
+kind delete cluster --name shopfront
 ```

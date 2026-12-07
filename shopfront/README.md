@@ -1,4 +1,4 @@
-# nginx-shop
+# shopfront
 
 A lightweight, buildless analog of the otel-demo shop. Stock `nginx` serves a
 static storefront from a ConfigMap; a Starlark KRM function switches the store
