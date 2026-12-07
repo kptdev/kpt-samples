@@ -15,8 +15,8 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: nginx-shop-webroot
-  namespace: nginx-shop
+  name: shopfront-webroot
+  namespace: shopfront
 data:
   # Overwritten by the set-shop mutator on every render. The committed default
   # keeps the site working even before the first render.

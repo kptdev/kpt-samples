@@ -15,6 +15,6 @@ metadata:
   annotations:
     config.kubernetes.io/local-config: "true"
 data:
-  namespace: nginx-shop
+  namespace: shopfront
   storeType: astronomy
   locale: cs-CZ

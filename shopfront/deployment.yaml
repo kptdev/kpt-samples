@@ -1,26 +1,26 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: nginx-shop
-  namespace: nginx-shop
+  name: shopfront
+  namespace: shopfront
   labels:
-    app: nginx-shop
+    app: shopfront
   annotations:
     # Stamped by the set-shop mutator with a hash of the active config so that a
     # storeType/locale change rolls the pod (otel-demo does the same with its
     # catalog/chaos annotations). Starts empty; filled in on render.
-    nginx-shop.kpt.dev/config-hash: ""
+    shopfront.kpt.dev/config-hash: ""
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: nginx-shop
+      app: shopfront
   template:
     metadata:
       labels:
-        app: nginx-shop
+        app: shopfront
       annotations:
-        nginx-shop.kpt.dev/config-hash: ""
+        shopfront.kpt.dev/config-hash: ""
     spec:
       containers:
         - name: nginx
@@ -38,4 +38,4 @@ spec:
       volumes:
         - name: webroot
           configMap:
-            name: nginx-shop-webroot
+            name: shopfront-webroot
