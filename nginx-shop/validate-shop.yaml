@@ -19,7 +19,7 @@ source: |-
     items = ctx.resource_list["items"]
 
     valid_stores = ["astronomy", "florist"]
-    valid_locales = ["en-US", "hi-IN", "cs-CZ", "zh-CN"]
+    valid_locales = ["en-US", "hi-IN", "cs-CZ", "zh-CN", "ja-JP"]
 
     cfg = find_by_kind_name(items, "ConfigMap", "ui-config")
     if cfg == None:

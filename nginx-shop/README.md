@@ -2,7 +2,7 @@
 
 A lightweight, buildless analog of the otel-demo shop. Stock `nginx` serves a
 static storefront from a ConfigMap; a Starlark KRM function switches the store
-(`astronomy` | `florist`) and language (`en-US` | `hi-IN` | `cs-CZ` | `zh-CN`).
+(`astronomy` | `florist`) and language (`en-US` | `hi-IN` | `cs-CZ` | `zh-CN` | `ja-JP`).
 
 Edit `storeType`/`locale` in `ui-config.yaml`, then `kpt fn render .`. The
 `set-shop` function stamps those two values into the web root's `config.js`;
