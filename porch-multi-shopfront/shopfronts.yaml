@@ -1,0 +1,54 @@
+# shopfronts.yaml — per-cluster ui-config data for the porch-multi-shopfront demo.
+#
+# One kind cluster per locale. Each cluster runs one shopfront per store, each
+# in its own namespace. Every shopfront entry maps 1:1 onto the `data` block of
+# a shopfront ui-config.yaml:
+#
+#   name        kind cluster name (used to select the kube context)
+#   locale      ui-config data.locale (en-US | hi-IN | cs-CZ | zh-CN | ja-JP | ga-IE)
+#   shopfronts  one entry per store deployed to this cluster:
+#     namespace  ui-config data.namespace (target namespace for that deployment)
+#     storeType  ui-config data.storeType (astronomy | florist)
+clusters:
+  - name: shopfront-en-us
+    locale: en-US
+    shopfronts:
+      - namespace: shopfront-florist
+        storeType: florist
+      - namespace: shopfront-astronomy
+        storeType: astronomy
+  - name: shopfront-hi-in
+    locale: hi-IN
+    shopfronts:
+      - namespace: shopfront-florist
+        storeType: florist
+      - namespace: shopfront-astronomy
+        storeType: astronomy
+  - name: shopfront-cs-cz
+    locale: cs-CZ
+    shopfronts:
+      - namespace: shopfront-florist
+        storeType: florist
+      - namespace: shopfront-astronomy
+        storeType: astronomy
+  - name: shopfront-zh-cn
+    locale: zh-CN
+    shopfronts:
+      - namespace: shopfront-florist
+        storeType: florist
+      - namespace: shopfront-astronomy
+        storeType: astronomy
+  - name: shopfront-ja-jp
+    locale: ja-JP
+    shopfronts:
+      - namespace: shopfront-florist
+        storeType: florist
+      - namespace: shopfront-astronomy
+        storeType: astronomy
+  - name: shopfront-ga-ie
+    locale: ga-IE
+    shopfronts:
+      - namespace: shopfront-florist
+        storeType: florist
+      - namespace: shopfront-astronomy
+        storeType: astronomy
