@@ -2,7 +2,7 @@
 
 A lightweight, buildless demo: stock nginx serves a static storefront; a KRM
 function switches store (astronomy | florist) and locale (en-US | hi-IN | cs-CZ |
-zh-CN | ja-JP). For what it is and how it works, see [README.md](./README.md).
+zh-CN | ja-JP | ga-IE). For what it is and how it works, see [README.md](./README.md).
 
 Install the tools in order: **container runtime → kind → kubectl → kpt** (kind
 runs the cluster in a container runtime, and `kpt fn render` runs the KRM
@@ -112,7 +112,7 @@ Edit `ui-config.yaml`:
 data:
   namespace: shopfront
   storeType: florist     # astronomy | florist
-  locale: hi-IN          # en-US | hi-IN | cs-CZ | zh-CN | ja-JP
+  locale: hi-IN          # en-US | hi-IN | cs-CZ | zh-CN | ja-JP | ga-IE
 ```
 
 Then re-render and re-apply (the pod rolls automatically on a store/locale change):
