@@ -5,7 +5,7 @@ metadata:
   annotations:
     config.kubernetes.io/local-config: "true"
 info:
-  description: A lightweight, buildless analog of the otel-demo shop. Stock nginx serves a static site from a ConfigMap web root; a Starlark KRM function stamps the chosen storeType (astronomy | florist) and locale (en-US | hi-IN | cs-CZ | zh-CN | ja-JP) into config.js, and the browser renders the matching store/locale. No image build or pull beyond the stock nginx base image.
+  description: A lightweight, buildless analog of the otel-demo shop. Stock nginx serves a static site from a ConfigMap web root; a Starlark KRM function stamps the chosen storeType (astronomy | florist) and locale (en-US | hi-IN | cs-CZ | zh-CN | ja-JP | ga-IE) into config.js, and the browser renders the matching store/locale. No image build or pull beyond the stock nginx base image.
 pipeline:
   mutators:
     - image: ghcr.io/kptdev/krm-functions-catalog/starlark:v0.5.5

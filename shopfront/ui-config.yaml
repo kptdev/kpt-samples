@@ -7,7 +7,7 @@
 #
 #   namespace  Target Kubernetes namespace for the whole deployment.
 #   storeType  Store branding: astronomy | florist
-#   locale     UI language:    en-US | hi-IN | cs-CZ | zh-CN | ja-JP
+#   locale     UI language:    en-US | hi-IN | cs-CZ | zh-CN | ja-JP | ga-IE
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -17,4 +17,4 @@ metadata:
 data:
   namespace: shopfront
   storeType: astronomy
-  locale: cs-CZ
+  locale: en-US
