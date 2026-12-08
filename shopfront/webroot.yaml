@@ -70,6 +70,11 @@ data:
         <ul id="products" class="products"></ul>
       </section>
 
+      <section class="arrivals" id="sale-section" style="display:none">
+        <h2 id="sale-heading"></h2>
+        <ul id="sale-products" class="products"></ul>
+      </section>
+
       <footer class="footer">
         <span id="footer-note"></span>
         <span class="meta">store=<span id="meta-store"></span> ·
@@ -228,22 +233,28 @@ data:
       astronomy: {
         "en-US": { headline:"The best telescopes to see the world closer", cta:"Go Shopping",
           arrivals:"Fresh arrivals", cur:{sym:"$",code:"USD"}, footer:"Reach for the stars.",
-          products:["National Park Foundation Explorascope","Starsense Explorer Refractor Telescope","Eclipsmart Travel Refractor Telescope","Solar System Color Imager","Lens Cleaning Kit"] },
+          products:["National Park Foundation Explorascope","Starsense Explorer Refractor Telescope","Eclipsmart Travel Refractor Telescope"],
+          sale:{heading:"Sale 20% off list price", products:["Solar System Color Imager","Lens Cleaning Kit"]} },
         "ja-JP": { headline:"世界をもっと近くで見るための最高の望遠鏡", cta:"ショッピングへ",
           arrivals:"新着商品", cur:{sym:"¥",code:"JPY"}, footer:"星に手を伸ばそう。",
-          products:["ナショナルパーク財団 エクスプロラスコープ","スターセンス・エクスプローラー屈折望遠鏡","エクリプスマート・トラベル屈折望遠鏡","太陽系カラーイメージャー","レンズクリーニングキット"] },
+          products:["ナショナルパーク財団 エクスプロラスコープ","スターセンス・エクスプローラー屈折望遠鏡","エクリプスマート・トラベル屈折望遠鏡"],
+          sale:{heading:"定価から20%オフ", products:["太陽系カラーイメージャー","レンズクリーニングキット"]} },
         "ga-IE": { headline:"Na teileascóipí is fearr chun an domhan a fheiceáil níos gaire", cta:"Siopadóireacht",
           arrivals:"Teacht isteach nua", cur:{sym:"€",code:"EUR"}, footer:"Sroich na réaltaí.",
-          products:["Teileascóp Explorascope Fhondúireacht Pháirc Náisiúnta","Teileascóp Réafraictéar Starsense Explorer","Teileascóp Réafraictéar Taistil Eclipsmart","Imreoir Datha Chóras na Gréine","Pacáiste Glanta Lionsaí"] },
+          products:["Teileascóp Explorascope Fhondúireacht Pháirc Náisiúnta","Teileascóp Réafraictéar Starsense Explorer","Teileascóp Réafraictéar Taistil Eclipsmart"],
+          sale:{heading:"Lasc 20% ar phraghas liosta", products:["Imreoir Datha Chóras na Gréine","Pacáiste Glanta Lionsaí"]} },
         "hi-IN": { headline:"दुनिया को और करीब से देखने के लिए बेहतरीन दूरबीन", cta:"खरीदारी करें",
           arrivals:"नए आगमन", cur:{sym:"₹",code:"INR"}, footer:"सितारों तक पहुँचें।",
-          products:["नेशनल पार्क फाउंडेशन एक्सप्लोरास्कोप","स्टारसेंस एक्सप्लोरर रिफ्रैक्टर दूरबीन","एक्लिप्समार्ट ट्रैवल रिफ्रैक्टर दूरबीन","सौर मंडल रंगीन इमेजर","लेंस सफाई किट"] },
+          products:["नेशनल पार्क फाउंडेशन एक्सप्लोरास्कोप","स्टारसेंस एक्सप्लोरर रिफ्रैक्टर दूरबीन","एक्लिप्समार्ट ट्रैवल रिफ्रैक्टर दूरबीन"],
+          sale:{heading:"सूची मूल्य पर 20% की छूट", products:["सौर मंडल रंगीन इमेजर","लेंस सफाई किट"]} },
         "cs-CZ": { headline:"Nejlepší dalekohledy, abyste viděli svět zblízka", cta:"Nakupovat",
           arrivals:"Novinky", cur:{sym:"Kč",code:"CZK"}, footer:"Sáhněte si na hvězdy.",
-          products:["Dalekohled National Park Foundation Explorascope","Refraktor Starsense Explorer","Cestovní refraktor Eclipsmart","Barevný zobrazovač sluneční soustavy","Sada na čištění čoček"] },
+          products:["Dalekohled National Park Foundation Explorascope","Refraktor Starsense Explorer","Cestovní refraktor Eclipsmart"],
+          sale:{heading:"Sleva 20 % z katalogové ceny", products:["Barevný zobrazovač sluneční soustavy","Sada na čištění čoček"]} },
         "zh-CN": { headline:"最好的望远镜，让你更近地看世界", cta:"去购物",
           arrivals:"新品上市", cur:{sym:"¥",code:"CNY"}, footer:"触手可及的星空。",
-          products:["国家公园基金会探索望远镜","星感探索者折射望远镜","日食智能旅行折射望远镜","太阳系彩色成像仪","镜头清洁套装"] }
+          products:["国家公园基金会探索望远镜","星感探索者折射望远镜","日食智能旅行折射望远镜"],
+          sale:{heading:"原价八折", products:["太阳系彩色成像仪","镜头清洁套装"]} }
       },
       florist: {
         "en-US": { headline:"Fresh flowers for every occasion", cta:"Shop Bouquets",
@@ -322,28 +333,42 @@ data:
         fb.style.display = "flex";
       }
 
-      // Fresh arrivals: pair each translated product name (c.products[i]) with
-      // the store's image at the same index (window.PRODUCTS[store][i]).
-      // Images are language-agnostic; names come from the active locale.
-      var ul = document.getElementById("products");
-      ul.innerHTML = "";
+      // Product rows. Each row pairs a translated name with the store image at the
+      // same catalog index. Images are language-agnostic; names come from the locale.
+      // The sale row continues the index where the arrivals row stops.
       var imgs = window.PRODUCTS[store] || [];
-      var names = c.products || [];
-      names.forEach(function (name, i) {
-        var li = document.createElement("li");
-        var thumb = document.createElement("div");
-        thumb.className = "thumb";
-        var im = document.createElement("img");
-        im.alt = name;
-        im.loading = "lazy";
-        im.onerror = function () { thumb.innerHTML = art.heroFallback; };
-        im.src = imgs[i];
-        thumb.appendChild(im);
-        var label = document.createElement("div");
-        label.className = "name";
-        label.textContent = name;
-        li.appendChild(thumb);
-        li.appendChild(label);
-        ul.appendChild(li);
-      });
+
+      function renderRow(listEl, names, offset) {
+        listEl.innerHTML = "";
+        names.forEach(function (name, i) {
+          var li = document.createElement("li");
+          var thumb = document.createElement("div");
+          thumb.className = "thumb";
+          var im = document.createElement("img");
+          im.alt = name;
+          im.loading = "lazy";
+          im.onerror = function () { thumb.innerHTML = art.heroFallback; };
+          im.src = imgs[offset + i];
+          thumb.appendChild(im);
+          var label = document.createElement("div");
+          label.className = "name";
+          label.textContent = name;
+          li.appendChild(thumb);
+          li.appendChild(label);
+          listEl.appendChild(li);
+        });
+      }
+
+      var arrivals = c.products || [];
+      renderRow(document.getElementById("products"), arrivals, 0);
+
+      // Sale row: only shown for locales that define one.
+      var saleSection = document.getElementById("sale-section");
+      if (c.sale) {
+        document.getElementById("sale-heading").textContent = c.sale.heading;
+        renderRow(document.getElementById("sale-products"), c.sale.products, arrivals.length);
+        saleSection.style.display = "";
+      } else {
+        saleSection.style.display = "none";
+      }
     })();
