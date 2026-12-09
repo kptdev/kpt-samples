@@ -10,7 +10,8 @@
 #   Namespace   <cluster-name>           (e.g. shopfront-ja-jp)
 #
 # For each shopfront entry across all clusters, deletes the Porch packages for each
-# workspace in WORKSPACES: "firstver" (made by the create script) and "main" (the
+# workspace in WORKSPACES: "secondver" (the upgraded PRs made by the upgrade script),
+# "firstver" (made by the create script), and "main" (the
 # published packages left behind earlier). A package that is already gone is skipped
 # quietly. Any other error stops the run, so an unreachable Porch API is not mistaken
 # for "nothing to delete".
@@ -19,7 +20,7 @@
 
 set -euo pipefail
 
-readonly WORKSPACES=("firstver" "main")
+readonly WORKSPACES=("secondver" "firstver" "main")
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 config_file="${script_dir}/shopfronts.yaml"

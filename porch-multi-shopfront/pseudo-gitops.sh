@@ -15,6 +15,9 @@
 #   4. kubectl port-forward the shopfront Service to localhost
 #
 # Each shopfront gets its own local port: BASE_PORT + cluster index * 2 + shopfront index.
+# A deployed shopfront is upgraded when its latest published workspace changes (see the
+# LATEST column of porchctl rpkg get), for example after an upgrade to secondver. The new
+# revision is applied over the existing inventory, which prunes anything it removed.
 # The port-forwards stop when this script exits.
 #
 # Environment overrides:
@@ -111,29 +114,74 @@ destroy_package() {
   kubectl config view --minify --flatten --context="kind-${cluster}" > "${kubeconfig}" || return 1
   KUBECONFIG="${kubeconfig}" kpt live destroy "${work}" || return 1
   rm -rf "${work}"
+  rm -f "${STATE_DIR}/ver-${pkg}"
 }
 
-# Fetches, initializes, and applies one shopfront package. Returns non-zero on failure.
+# Prints the workspace of the latest published revision of one package in the cluster's
+# namespace, taken from the LATEST column of porchctl rpkg get. Prints nothing if there is none.
+latest_workspace() {
+  local cluster="$1" pkg="$2" output
+  output="$(porchctl rpkg get --namespace "${cluster}")" || return 1
+  awk -v pkg="${pkg}" '$2 == pkg && $5 == "true" && $6 == "Published" { print $3 }' <<< "${output}"
+}
+
+# Fetches one shopfront package and applies it to its cluster. A first deploy gets a new
+# kpt inventory. An upgrade keeps the existing inventory, so kpt live apply updates the
+# current objects and prunes any that the new revision no longer has.
+# Returns non-zero on failure, leaving the previous copy in place.
 deploy_package() {
-  local cluster="$1" locale="$2" pkg="$3"
+  local cluster="$1" locale="$2" pkg="$3" ns="$4"
   local work="${STATE_DIR}/work/${cluster}/${pkg}"
+  local fresh="${work}.fresh"
   local kubeconfig="${tmp_dir}/kubeconfig-${cluster}"
 
-  rm -rf "${work}"
+  rm -rf "${fresh}"
   mkdir -p "$(dirname "${work}")"
 
   echo "  kpt pkg get ${locale}/${pkg}"
-  kpt pkg get "${repo_url}/${locale}/${pkg}@main" "${work}" || return 1
+  kpt pkg get "${repo_url}/${locale}/${pkg}@main" "${fresh}" || return 1
 
   kubectl config view --minify --flatten --context="kind-${cluster}" > "${kubeconfig}" || return 1
 
-  if ! yq -e '.inventory' "${work}/Kptfile" >/dev/null 2>&1; then
+  if [[ -d "${work}" ]]; then
+    echo "  carrying over the inventory from the previous copy"
+    cp "${work}/resourcegroup.yaml" "${fresh}/" || return 1
+    yq -i ".inventory = load(\"${work}/Kptfile\").inventory" "${fresh}/Kptfile" || return 1
+  else
     echo "  kpt live init"
-    KUBECONFIG="${kubeconfig}" kpt live init "${work}" --namespace "${ns_for_init:?}" || return 1
+    KUBECONFIG="${kubeconfig}" kpt live init "${fresh}" --namespace "${ns}" || return 1
   fi
 
   echo "  kpt live apply into kind-${cluster}"
-  KUBECONFIG="${kubeconfig}" kpt live apply "${work}" || return 1
+  KUBECONFIG="${kubeconfig}" kpt live apply "${fresh}" || return 1
+
+  rm -rf "${work}"
+  mv "${fresh}" "${work}"
+}
+
+# Redeploys a deployed shopfront when its latest published workspace differs from the one
+# it was deployed from, for example after an upgrade to secondver.
+upgrade_if_newer() {
+  local cluster="$1" locale="$2" pkg="$3" ns="$4"
+  local ver_file="${STATE_DIR}/ver-${pkg}"
+  local latest deployed
+
+  if ! latest="$(latest_workspace "${cluster}" "${pkg}")"; then
+    echo "warning: could not read ${pkg} from porchctl in ${cluster}, skipping the upgrade check"
+    return 1
+  fi
+  [[ -n "${latest}" ]] || return 0
+
+  deployed="$(cat "${ver_file}" 2>/dev/null || true)"
+  [[ "${latest}" == "${deployed}" ]] && return 0
+
+  echo "upgrade: ${pkg} latest published workspace is ${latest} (deployed: ${deployed:-none}) -> redeploying to kind-${cluster}"
+  if deploy_package "${cluster}" "${locale}" "${pkg}" "${ns}"; then
+    echo "${latest}" > "${ver_file}"
+  else
+    echo "  failed: upgrade of ${pkg} will be retried on the next poll"
+    return 1
+  fi
 }
 
 # Keeps a kubectl port-forward running for one shopfront. Restarts it if it has stopped.
@@ -206,13 +254,14 @@ poll_once() {
 
       if grep -qx "${pkg}" "${processed_file}"; then
         if grep -qx "${pkg}" <<< "${listing}"; then
+          upgrade_if_newer "${cluster}" "${locale}" "${pkg}" "${ns}" || true
           ensure_port_forward "${cluster}" "${ns}" "${port}" "${pkg}" || true
         fi
       elif grep -qx "${pkg}" <<< "${listing}"; then
         echo "new shopfront: ${locale}/${pkg} -> kind-${cluster} namespace ${ns}"
-        ns_for_init="${ns}"
-        if deploy_package "${cluster}" "${locale}" "${pkg}"; then
+        if deploy_package "${cluster}" "${locale}" "${pkg}" "${ns}"; then
           echo "${pkg}" >> "${processed_file}"
+          latest="$(latest_workspace "${cluster}" "${pkg}")" && echo "${latest}" > "${STATE_DIR}/ver-${pkg}" || true
           ensure_port_forward "${cluster}" "${ns}" "${port}" "${pkg}" || true
         else
           echo "  failed: ${pkg} will be retried on the next poll"

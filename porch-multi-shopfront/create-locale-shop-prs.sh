@@ -11,7 +11,7 @@
 #   Namespace   <cluster-name>           (e.g. shopfront-ja-jp)
 #
 # For each shopfront entry across all clusters:
-#   1. clones the shopfront package from the upstream repo into the locale's repo
+#   1. clones the kpt-samples.shopfront.v1 package from the same namespace into the locale's repo
 #   2. pulls it, sets namespace/storeType/locale in ui-config.yaml, pushes it back
 #   3. proposes and approves the package
 #
@@ -20,8 +20,7 @@
 
 set -euo pipefail
 
-readonly UPSTREAM_REPO="https://github.com/kptdev/kpt-samples"
-readonly PACKAGE_DIR="shopfront"
+readonly UPSTREAM_PACKAGE="kpt-samples.shopfront.v1"
 readonly WORKSPACE="firstver"
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -64,10 +63,9 @@ while read -r locale cluster_name namespace store_type; do
 
   echo "==> ${pkg}: repo=${repo_name} namespace=${repo_namespace} locale=${locale} storeType=${store_type}"
 
-  porchctl rpkg clone "${UPSTREAM_REPO}" "${pkg}" \
+  porchctl rpkg clone "${UPSTREAM_PACKAGE}" "${pkg}" \
     --repository="${repo_name}" \
     --namespace="${repo_namespace}" \
-    --directory="${PACKAGE_DIR}" \
     --workspace="${WORKSPACE}"
 
   porchctl rpkg pull "${rpkg}" "${pkg_dir}" --namespace="${repo_namespace}"

@@ -6,12 +6,14 @@
 #   ./delete-locale-repos.sh
 #
 # Deletes from the current default kubeconfig context using kubectl. For each cluster it
-# removes the Repository, the gitea Secret, and then the namespace. Objects that are
+# removes the kpt-samples upstream Repository, the locale Repository, the gitea Secret,
+# and then the namespace. Objects that are
 # already gone are skipped quietly.
 
 set -euo pipefail
 
 readonly SECRET_NAME="gitea"
+readonly UPSTREAM_REPO_NAME="kpt-samples"
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 config_file="${script_dir}/shopfronts.yaml"
@@ -43,7 +45,10 @@ while read -r cluster_name locale; do
   repo_name="$(tr '[:upper:]' '[:lower:]' <<< "${locale}")-repo"
 
   echo "==> ${namespace} (locale=${locale})"
-  # Repository first, so Porch can clean up before its Secret goes away.
+  # Upstream registration and the locale Repository go first, so Porch can clean up
+  # before the Secret goes away.
+  kubectl delete repository.config.porch.kpt.dev "${UPSTREAM_REPO_NAME}" \
+    --namespace="${namespace}" --ignore-not-found
   kubectl delete repository.config.porch.kpt.dev "${repo_name}" \
     --namespace="${namespace}" --ignore-not-found
   kubectl delete secret "${SECRET_NAME}" \

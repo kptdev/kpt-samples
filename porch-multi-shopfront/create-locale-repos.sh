@@ -13,11 +13,14 @@
 #   Namespace   <cluster-name>
 #   Secret      gitea (basic-auth, same credentials as repo.yaml)
 #   Repository  <locale-lowercase>-repo, git directory /<locale>
+#   Upstream    kpt-samples registered with porchctl repo register, so shopfront
+#               upstream packages can be cloned from it in the same namespace
 
 set -euo pipefail
 
 readonly GIT_REPO="http://172.18.255.204:3000/porch/porch-test.git"
 readonly GIT_BRANCH="main"
+readonly UPSTREAM_GIT="https://github.com/kptdev/kpt-samples"
 readonly SECRET_NAME="gitea"
 readonly SECRET_USERNAME="cG9yY2g="
 readonly SECRET_PASSWORD="c2VjcmV0"
@@ -92,9 +95,24 @@ EOF
 
 echo "applying to kubectl context: $(kubectl config current-context)"
 
+# Registers the kpt-samples upstream in one namespace. An existing registration is skipped.
+register_upstream() {
+  local namespace="$1" output
+  if output="$(porchctl repo register --namespace="${namespace}" "${UPSTREAM_GIT}" 2>&1)"; then
+    echo "  registered ${UPSTREAM_GIT} in ${namespace}"
+  elif grep -qi "already exists" <<< "${output}"; then
+    echo "  ${UPSTREAM_GIT} already registered in ${namespace}"
+  else
+    echo "error: porchctl repo register failed in ${namespace}:" >&2
+    echo "${output}" >&2
+    return 1
+  fi
+}
+
 while read -r cluster_name locale; do
   echo "==> ${cluster_name} (locale=${locale})"
   render_manifests "${cluster_name}" "${locale}" | kubectl apply -f -
+  register_upstream "${cluster_name}"
 done <<< "${clusters}"
 
-echo "done: applied namespace, secret, and repository for all clusters"
+echo "done: applied namespace, secret, and repository for all clusters, with kpt-samples registered"
